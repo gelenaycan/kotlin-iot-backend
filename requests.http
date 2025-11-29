@@ -1,0 +1,26 @@
+POST http://localhost:8080/wells
+Content-Type: application/json
+
+{
+  "id": "3",
+  "name": "Well Charlie",
+  "location": "Canada",
+  "status": "ACTIVE",
+  "pressure": 77.5,
+  "temperature": 30.1
+}
+###
+PUT http://localhost:8080/wells/1
+Content-Type: application/json
+
+{
+"id": "IGNORED",
+"name": "Well Alpha UPDATED",
+"location": "Norway Sea",
+"status": "ACTIVE",
+"pressure": 150.0,
+"temperature": 60.0
+}
+###
+
+DELETE http://localhost:8080/wells/1
