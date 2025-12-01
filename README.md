@@ -1,44 +1,149 @@
-# kotlin-iot-backend
+# IoT Wells Monitoring – Kotlin/Ktor + PostgreSQL + Vue 3
 
-This project was created using the [Ktor Project Generator](https://start.ktor.io).
+This is a small full-stack project I built to improve my skills with Kotlin, Ktor, PostgreSQL, Docker, and Vue 3.  
+The goal is simple: manage a list of wells (name, location, status, pressure, temperature) via a REST API and display them on a minimal dashboard.
 
-Here are some useful links to get you started:
+It is not a full product.  
+It's just a clean, realistic practice project where I tried to cover:
+- backend API
+- PostgreSQL integration
+- frontend that consumes the API
+- Docker + docker-compose
+- basic environment-based configuration
 
-- [Ktor Documentation](https://ktor.io/docs/home.html)
-- [Ktor GitHub page](https://github.com/ktorio/ktor)
-- The [Ktor Slack chat](https://app.slack.com/client/T09229ZC6/C0A974TJ9). You'll need
-  to [request an invite](https://surveys.jetbrains.com/s3/kotlin-slack-sign-up) to join.
+-----------------------------------------------------------------------
 
-## Features
+## Tech Stack
 
-Here's a list of features included in this project:
+Backend:
+- Kotlin
+- Ktor
+- Exposed ORM
+- PostgreSQL
+- HikariCP
+- Gradle
 
-| Name                                                                   | Description                                                                        |
-|------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [Routing](https://start.ktor.io/p/routing)                             | Provides a structured routing DSL                                                  |
-| [Content Negotiation](https://start.ktor.io/p/content-negotiation)     | Provides automatic content conversion according to Content-Type and Accept headers |
-| [kotlinx.serialization](https://start.ktor.io/p/kotlinx-serialization) | Handles JSON serialization using kotlinx.serialization library                     |
-| [Call Logging](https://start.ktor.io/p/call-logging)                   | Logs client requests                                                               |
-| [Status Pages](https://start.ktor.io/p/status-pages)                   | Provides exception handling for routes                                             |
+Frontend:
+- Vue 3
+- Vite
 
-## Building & Running
+Dev/Infra:
+- Dockerfile (backend)
+- docker-compose (backend + DB)
 
-To build or run the project, use one of the following tasks:
+-----------------------------------------------------------------------
 
-| Task                                    | Description                                                          |
-|-----------------------------------------|----------------------------------------------------------------------|
-| `./gradlew test`                        | Run the tests                                                        |
-| `./gradlew build`                       | Build everything                                                     |
-| `./gradlew buildFatJar`                 | Build an executable JAR of the server with all dependencies included |
-| `./gradlew buildImage`                  | Build the docker image to use with the fat JAR                       |
-| `./gradlew publishImageToLocalRegistry` | Publish the docker image locally                                     |
-| `./gradlew run`                         | Run the server                                                       |
-| `./gradlew runDocker`                   | Run using the local docker image                                     |
+## Running the Backend
 
-If the server starts successfully, you'll see the following output:
+Local (without Docker):
+    cd backend
+    ./gradlew run
 
-```
-2024-12-04 14:32:45.584 [main] INFO  Application - Application started in 0.303 seconds.
-2024-12-04 14:32:45.682 [main] INFO  Application - Responding at http://0.0.0.0:8080
-```
+Backend runs on:
+    http://localhost:8080
 
+-----------------------------------------------------------------------
+
+## Running With Docker Compose
+
+At the project root:
+
+    docker compose up
+
+This will start:
+- PostgreSQL container
+- Ktor backend container
+
+Backend will automatically read DB credentials from environment variables.
+
+-----------------------------------------------------------------------
+
+## Running the Frontend
+
+    cd frontend
+    npm install
+    npm run dev
+
+Frontend runs on:
+    http://localhost:5173
+
+-----------------------------------------------------------------------
+
+## API Endpoints
+
+    GET    /wells
+    GET    /wells/{id}
+    POST   /wells
+    PUT    /wells/{id}
+    DELETE /wells/{id}
+
+-----------------------------------------------------------------------
+
+## Project Structure
+
+    backend/    → Kotlin/Ktor API
+    frontend/   → Vue 3 interface
+
+-----------------------------------------------------------------------
+
+## Dockerfile (backend)
+
+Place inside backend/:
+
+    FROM eclipse-temurin:17-jdk-alpine
+
+    WORKDIR /app
+
+    COPY . .
+    RUN chmod +x ./gradlew
+
+    EXPOSE 8080
+
+    CMD ["./gradlew", "run", "--no-daemon"]
+
+-----------------------------------------------------------------------
+
+## docker-compose.yml
+
+Place at the project root:
+
+    services:
+      db:
+        image: postgres:16-alpine
+        environment:
+          POSTGRES_DB: backend_db
+          POSTGRES_USER: backend_user
+          POSTGRES_PASSWORD: backend_pass
+        # If port 5555 is busy, comment this out:
+        # ports:
+        #   - "5555:5432"
+        volumes:
+          - db_data:/var/lib/postgresql/data
+
+      backend:
+        build: ./backend
+        depends_on:
+          - db
+        environment:
+          JDBC_DATABASE_URL: jdbc:postgresql://db:5432/backend_db
+          JDBC_DATABASE_USERNAME: backend_user
+          JDBC_DATABASE_PASSWORD: backend_pass
+        ports:
+          - "8080:8080"
+
+    volumes:
+      db_data:
+
+-----------------------------------------------------------------------
+
+## Notes
+
+This project helped me practice:
+- setting up a simple Ktor backend
+- using Exposed with PostgreSQL
+- creating a small REST API
+- displaying backend data in a Vue component
+- using Docker and docker-compose with env variable configuration
+- understanding Docker networking and container-to-container communication
+
+I will continue improving it over time, but for now it serves as a clean full-stack practice example.
