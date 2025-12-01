@@ -8,6 +8,6 @@ data class Well(
     val name: String,
     val location: String,
     val status: String,
-    val pressure: Double,
-    val temperature: Double
+    val pressure: Double?,
+    val temperature: Double?
 )

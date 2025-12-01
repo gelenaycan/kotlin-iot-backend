@@ -34,3 +34,15 @@ coverage
 
 # Vitest
 __screenshots__/
+# Kotlin build
+backend/build/
+backend/.gradle/
+
+# Node build
+frontend/node_modules/
+frontend/dist/
+
+# IDE
+.idea/
+*.iml
+.DS_Store

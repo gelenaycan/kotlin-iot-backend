@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: iot-db
+    environment:
+      POSTGRES_DB: backend_db
+      POSTGRES_USER: backend_user
+      POSTGRES_PASSWORD: backend_pass
+
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  backend:
+    image: iot-backend           # az önce build ettiğin image
+    container_name: iot-backend
+    depends_on:
+      - db
+    environment:
+      JDBC_DATABASE_URL: jdbc:postgresql://db:5432/backend_db
+      JDBC_DATABASE_USERNAME: backend_user
+      JDBC_DATABASE_PASSWORD: backend_pass
+    ports:
+      - "8080:8080"
+
+volumes:
+  db_data:

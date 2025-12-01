@@ -24,3 +24,18 @@ Content-Type: application/json
 ###
 
 DELETE http://localhost:8080/wells/1
+
+###
+POST http://localhost:8080/wells
+Content-Type: application/json
+
+{
+  "id": "5",
+  "name": "Well Aycan",
+  "location": "USA",
+  "status": "ACTIVE",
+  "pressure": 123.3,
+  "temperature": 54.2
+}
+###
+GET http://localhost:8080/wells

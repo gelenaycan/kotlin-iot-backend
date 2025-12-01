@@ -28,6 +28,8 @@ import io.ktor.http.*
 import kotlinx.serialization.json.Json
 import io.ktor.serialization.kotlinx.json.*
 
+import com.example.repository.PostgresWellRepository
+
 
 fun main() {
     embeddedServer(Netty, port = 8080, module = Application::module)
@@ -36,7 +38,10 @@ fun main() {
 
 fun Application.module() {
 
-    val wellRepository = InMemoryWellRepository()
+    DatabaseFactory.init() //so database connected
+
+    val wellRepository = PostgresWellRepository()
+
 
 
     install(CallLogging) {
@@ -74,6 +79,10 @@ fun Application.module() {
     }
 
     routing {
+        get("/") {
+            call.respondText("Hello from IoT backend")
+        }
+
         get("/health") {
             val body = mapOf(
                 "status" to "OK",
